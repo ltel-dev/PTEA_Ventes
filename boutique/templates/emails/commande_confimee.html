@@ -1,0 +1,204 @@
+﻿<!-- boutique/templates/emails/commande_confirmee.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: 'Montserrat', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background-color: #28a745;
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px 10px 0 0;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+        .content {
+            background-color: #f8f9fa;
+            padding: 30px;
+            border-radius: 0 0 10px 10px;
+        }
+        .order-details {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .order-details h3 {
+            color: #28a745;
+            margin-top: 0;
+            border-bottom: 2px solid #28a745;
+            padding-bottom: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            background-color: #28a745;
+            color: white;
+            padding: 10px;
+            text-align: left;
+        }
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+        .total {
+            font-size: 18px;
+            font-weight: bold;
+            color: #28a745;
+            text-align: right;
+            margin-top: 20px;
+        }
+        .button {
+            display: inline-block;
+            padding: 12px 30px;
+            background-color: #28a745;
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            margin: 20px 0;
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+        .info {
+            background-color: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .info i {
+            color: #2196F3;
+            margin-right: 10px;
+        }
+        .social-links {
+            margin-top: 20px;
+        }
+        .social-links a {
+            display: inline-block;
+            margin: 0 10px;
+            color: #28a745;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌿 Confirmation de commande</h1>
+        </div>
+        
+        <div class="content">
+            <h2>Bonjour {{ commande.client.prenom }} {{ commande.client.nom }},</h2>
+            
+            <p>Merci pour votre commande sur <strong>Ferme en ligne</strong> ! Nous sommes ravis de vous compter parmi nos clients.</p>
+            
+            <div class="info">
+                <i>📋</i>
+                <strong>Référence de commande : #{{ commande.id }}</strong><br>
+                <i>📅</i>
+                <strong>Date de commande :</strong> {{ commande.date_commande|date:"d/m/Y à H:i" }}<br>
+                <i>💰</i>
+                <strong>Montant total :</strong> {{ commande.montant_total }} €
+            </div>
+            
+            <div class="order-details">
+                <h3>📦 Détails de votre commande</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Produit</th>
+                            <th>Type</th>
+                            <th>Quantité</th>
+                            <th>Prix unitaire</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ligne in commande.lignes.all %}
+                        <tr>
+                            <td>
+                                {% if ligne.animal %}
+                                    {{ ligne.animal.nom }}
+                                {% else %}
+                                    {{ ligne.produit.nom }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if ligne.type_produit == 'animal' %}
+                                    🐾 Animal
+                                {% else %}
+                                    🌿 Produit
+                                {% endif %}
+                            </td>
+                            <td>{{ ligne.quantite }}</td>
+                            <td>{{ ligne.prix_unitaire }} €</td>
+                            <td>{% widthratio ligne.prix_unitaire 1 ligne.quantite %} €</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                
+                <div class="total">
+                    Total TTC : {{ commande.montant_total }} €
+                </div>
+            </div>
+            
+            <div class="order-details">
+                <h3>📍 Adresse de livraison</h3>
+                <p>
+                    {{ commande.adresse_livraison|linebreaksbr }}<br>
+                    {% if commande.date_livraison_souhaitee %}
+                        <strong>Date souhaitée :</strong> {{ commande.date_livraison_souhaitee|date:"d/m/Y" }}
+                    {% endif %}
+                </p>
+            </div>
+            
+            <div style="text-align: center;">
+                <a href="{{ site_url }}{% url 'mes_commandes' %}" class="button">
+                    📋 Suivre ma commande
+                </a>
+            </div>
+            
+            <p>Vous recevrez un email dès que votre commande sera expédiée. En attendant, vous pouvez consulter l'état de votre commande dans votre espace client.</p>
+            
+            <div class="footer">
+                <p>🌱 À bientôt sur Ferme en ligne !</p>
+                <p>L'équipe de la Ferme</p>
+                
+                <div class="social-links">
+                    <a href="#">Facebook</a> |
+                    <a href="#">Instagram</a> |
+                    <a href="#">Twitter</a>
+                </div>
+                
+                <p style="font-size: 12px; margin-top: 20px;">
+                    Cet email a été envoyé automatiquement, merci de ne pas y répondre.<br>
+                    © 2024 Ferme en ligne. Tous droits réservés.
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

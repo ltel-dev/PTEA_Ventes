@@ -1,0 +1,107 @@
+<!-- boutique/templates/boutique/liste_produits.html -->
+{% extends 'boutique/base.html' %}
+
+{% block title %}Nos produits - Ferme en ligne{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <!-- Sidebar filtres -->
+        <div class="col-md-3">
+            <div class="card product-card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-filter me-2"></i>Filtres</h5>
+                </div>
+                <div class="card-body">
+                    <form method="get">
+                        <!-- Recherche -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Recherche</label>
+                            <div class="input-group">
+                                <input type="text" name="recherche" class="form-control" value="{{ request.GET.recherche }}" placeholder="Nom ou description...">
+                                <button class="btn btn-outline-success" type="submit">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Catégorie -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Catégorie</label>
+                            <select name="categorie" class="form-select" onchange="this.form.submit()">
+                                <option value="">Toutes les catégories</option>
+                                {% for cat in categories %}
+                                    <option value="{{ cat.id }}" {% if request.GET.categorie == cat.id|stringformat:"s" %}selected{% endif %}>
+                                        {{ cat.nom }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <a href="{% url 'liste_produits' %}" class="btn btn-outline-secondary w-100">
+                            <i class="fas fa-undo me-2"></i>Réinitialiser
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Liste des produits -->
+        <div class="col-md-9">
+            <h1 class="mb-4">Nos produits de la ferme</h1>
+            
+            <p class="text-muted">{{ produits.count }} produit{{ produits.count|pluralize }} trouvé{{ produits.count|pluralize }}</p>
+            
+            <div class="row g-4">
+                {% for produit in produits %}
+                <div class="col-md-4">
+                    <div class="card product-card h-100">
+                        <img src="{{ produit.image.url }}" class="card-img-top" alt="{{ produit.nom }}" style="height: 200px;">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ produit.nom }}</h5>
+                            <p class="card-text text-muted small">{{ produit.description|truncatewords:10 }}</p>
+                            
+                            <div class="mb-2">
+                                <span class="badge bg-success">{{ produit.categorie.nom }}</span>
+                                {% if produit.date_expiration %}
+                                    <span class="badge bg-warning text-dark">
+                                        <i class="fas fa-clock me-1"></i>DLUO: {{ produit.date_expiration|date:"d/m/Y" }}
+                                    </span>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <div>
+                                    <span class="prix">{{ produit.prix_unitaire }} €</span>
+                                    <small class="text-muted">/{{ produit.get_unite_display }}</small>
+                                </div>
+                                <a href="{% url 'detail_produit' produit.id %}" class="btn btn-ferme btn-sm">
+                                    <i class="fas fa-eye me-1"></i>Détails
+                                </a>
+                            </div>
+                            
+                            {% if produit.stock > 0 %}
+                                <p class="text-success small mt-2">
+                                    <i class="fas fa-check-circle me-1"></i>{{ produit.stock }} disponible{{ produit.stock|pluralize }}
+                                </p>
+                            {% else %}
+                                <p class="text-danger small mt-2">
+                                    <i class="fas fa-times-circle me-1"></i>Rupture de stock
+                                </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Aucun produit ne correspond à votre recherche.
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

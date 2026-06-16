@@ -1,0 +1,96 @@
+<!-- boutique/templates/boutique/panier_vide.html -->
+{% extends 'boutique/base.html' %}
+
+{% block title %}Panier vide - Ferme en ligne{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card product-card text-center">
+                <div class="card-body py-5">
+                    <i class="fas fa-shopping-cart fa-5x text-muted mb-4"></i>
+                    <h2 class="mb-3">Votre panier est vide</h2>
+                    <p class="text-muted mb-4">
+                        Découvrez nos animaux et produits de la ferme et commencez vos achats !
+                    </p>
+                    
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <i class="fas fa-paw fa-3x text-success mb-3"></i>
+                                    <h5>Nos animaux</h5>
+                                    <p class="small">Vaches, moutons, chèvres, volailles...</p>
+                                    <a href="{% url 'liste_animaux' %}" class="btn btn-outline-success">
+                                        Découvrir
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <i class="fas fa-apple-alt fa-3x text-success mb-3"></i>
+                                    <h5>Nos produits</h5>
+                                    <p class="small">Porcs, Moutons, Cabris, boeufs, etc.</p>
+                                    <a href="{% url 'liste_produits' %}" class="btn btn-outline-success">
+                                        Découvrir
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h5 class="mb-3">Pourquoi acheter à la ferme ?</h5>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-leaf text-success me-2"></i>
+                                    <span>Produits frais</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-heart text-success me-2"></i>
+                                    <span>Qualité garantie</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-truck text-success me-2"></i>
+                                    <span>Livraison offerte</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Produits populaires -->
+            <div class="card product-card mt-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-fire me-2"></i>Nos produits populaires</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        {% for produit in produits_populaires %}
+                        <div class="col-md-3">
+                            <div class="card h-100">
+                                <img src="{{ produit.image.url }}" class="card-img-top" alt="{{ produit.nom }}" style="height: 100px; object-fit: cover;">
+                                <div class="card-body p-2">
+                                    <h6 class="card-title small">{{ produit.nom|truncatechars:12 }}</h6>
+                                    <p class="small text-success mb-1">{{ produit.prix_unitaire }} €</p>
+                                    <a href="{% url 'detail_produit' produit.id %}" class="btn btn-sm btn-outline-success w-100">Voir</a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

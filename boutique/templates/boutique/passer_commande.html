@@ -1,0 +1,109 @@
+<!-- boutique/templates/boutique/passer_commande.html -->
+{% extends 'boutique/base.html' %}
+
+{% block title %}Passer commande - Ferme en ligne{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">Passer commande</h1>
+    
+    <div class="row">
+        <div class="col-md-7">
+            <div class="card product-card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-truck me-2"></i>Adresse de livraison</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.adresse_livraison.id_for_label }}" class="form-label fw-bold">
+                                Adresse complète *
+                            </label>
+                            {{ form.adresse_livraison }}
+                            {% if form.adresse_livraison.errors %}
+                                <div class="text-danger">{{ form.adresse_livraison.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.code_postal.id_for_label }}" class="form-label fw-bold">
+                                    Code postal *
+                                </label>
+                                {{ form.code_postal }}
+                                {% if form.code_postal.errors %}
+                                    <div class="text-danger">{{ form.code_postal.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.ville.id_for_label }}" class="form-label fw-bold">
+                                    Ville *
+                                </label>
+                                {{ form.ville }}
+                                {% if form.ville.errors %}
+                                    <div class="text-danger">{{ form.ville.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.date_livraison_souhaitee.id_for_label }}" class="form-label fw-bold">
+                                Date de livraison souhaitée
+                            </label>
+                            {{ form.date_livraison_souhaitee }}
+                            <small class="text-muted">Optionnel - Nous ferons de notre mieux pour respecter cette date</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.notes.id_for_label }}" class="form-label fw-bold">
+                                Notes supplémentaires
+                            </label>
+                            {{ form.notes }}
+                            <small class="text-muted">Instructions particulières, demande de contact, etc.</small>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-ferme w-100">
+                            <i class="fas fa-check-circle me-2"></i>Confirmer la commande
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-5">
+            <div class="card product-card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-shopping-cart me-2"></i>Récapitulatif de la commande</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        {% for key, item in panier.items %}
+                            <div class="d-flex justify-content-between mb-2">
+                                <div>
+                                    <span>{{ item.nom }}</span>
+                                    {% if item.quantite > 1 %}
+                                        <small class="text-muted"> x{{ item.quantite }}</small>
+                                    {% endif %}
+                                </div>
+                                <span class="fw-bold">{{ item.prix }} €</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between fw-bold">
+                        <span>Total</span>
+                        <span class="text-success">{{ total|floatformat:2 }} €</span>
+                    </div>
+                    <hr>
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Un email de confirmation vous sera envoyé après validation de votre commande.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

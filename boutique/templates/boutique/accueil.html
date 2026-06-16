@@ -1,0 +1,157 @@
+<!-- boutique/templates/boutique/accueil.html -->
+{% extends 'boutique/base.html' %}
+{% load static %}
+
+{% block title %}Accueil - Ferme en ligne {% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-3 fw-bold mb-4">Bienvenue à la Ferme PTEA </h1>
+        <p class="lead mb-4">Découvrez nos animaux misent en vente (Porc, bovin, ovin).</p>
+        <div class="d-flex justify-content-center gap-3">
+            <a href="{% url 'liste_animaux' %}" class="btn btn-light btn-lg px-4">
+                <i class="fas fa-paw me-2"></i>Voir les animaux
+            </a>
+            <a href="{% url 'liste_produits' %}" class="btn btn-outline-light btn-lg px-4">
+                <i class="fas fa-apple-alt me-2"></i>Voir les produits
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Catégories -->
+<section class="container mb-5">
+    <h2 class="text-center mb-4">Nos catégories</h2>
+    <div class="row g-4">
+        {% for categorie in categories %}
+        <div class="col-md-3">
+            <div class="card product-card text-center h-100">
+                {% if categorie.image %}
+                    <img src="{{ categorie.image.url }}" class="card-img-top" alt="{{ categorie.nom }}" style="height: 200px;">
+                {% else %}
+                    <img src="https://via.placeholder.com/300x200?text={{ categorie.nom }}" class="card-img-top" alt="{{ categorie.nom }}">
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ categorie.nom }}</h5>
+                    <p class="card-text text-muted">{{ categorie.description|truncatewords:10 }}</p>
+                    <a href="{% url 'liste_animaux' %}?categorie={{ categorie.id }}" class="btn btn-outline-success">
+                        Voir la catégorie
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Animaux récents -->
+<section class="container mb-5">
+    <h2 class="text-center mb-4">Nos animaux à la une</h2>
+    <div class="row g-4">
+        {% for animal in animaux_recents %}
+        <div class="col-md-4">
+            <div class="card product-card h-100">
+                <img src="{{ animal.image_principale.url }}" class="card-img-top" alt="{{ animal.nom }}" style="height: 250px;">
+                <div class="card-body">
+                    <span class="badge-disponible mb-2 d-inline-block">
+                        <i class="fas fa-check-circle me-1"></i>{{ animal.get_statut_display }}
+                    </span>
+                    <h5 class="card-title">{{ animal.nom }}</h5>
+                    <p class="card-text">
+                        <i class="fas fa-tag me-2 text-success"></i>{{ animal.race }}<br>
+                        <i class="fas fa-calendar me-2 text-success"></i>{{ animal.age }} mois<br>
+                        <i class="fas fa-weight me-2 text-success"></i>{{ animal.poids }} kg
+                    </p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="prix">{{ animal.prix }} €</span>
+                        <a href="{% url 'detail_animal' animal.id %}" class="btn btn-ferme">
+                            <i class="fas fa-eye me-2"></i>Voir détails
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center">
+            <p class="text-muted">Aucun animal disponible pour le moment</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Produits récents -->
+<section class="container mb-5">
+    <h2 class="text-center mb-4">Nos produits </h2>
+    <div class="row g-4">
+        {% for produit in produits_recents %}
+        <div class="col-md-4">
+            <div class="card product-card h-100">
+                <img src="{{ produit.image.url }}" class="card-img-top" alt="{{ produit.nom }}" style="height: 250px;">
+                <div class="card-body">
+                    <h5 class="card-title">{{ produit.nom }}</h5>
+                    <p class="card-text text-muted">{{ produit.description|truncatewords:15 }}</p>
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <div>
+                            <span class="prix">{{ produit.prix_unitaire }} €</span>
+                            <small class="text-muted">/{{ produit.get_unite_display }}</small>
+                        </div>
+                        <a href="{% url 'detail_produit' produit.id %}" class="btn btn-ferme">
+                            <i class="fas fa-eye me-2"></i>Voir
+                        </a>
+                    </div>
+                    {% if produit.stock > 0 %}
+                        <p class="text-success mt-2">
+                            <i class="fas fa-check-circle me-1"></i>En stock ({{ produit.stock }} disponible{{ produit.stock|pluralize }})
+                        </p>
+                    {% else %}
+                        <p class="text-danger mt-2">
+                            <i class="fas fa-times-circle me-1"></i>Rupture de stock
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center">
+            <p class="text-muted">Aucun produit disponible pour le moment</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Section avantages -->
+<section class="container mb-5">
+    <div class="row g-4">
+        <div class="col-md-3">
+            <div class="card product-card text-center p-4">
+                <i class="fas fa-truck fa-3x text-success mb-3"></i>
+                <h5>Livraison</h5>
+                <p class="text-muted"> Pas de livraison. </p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card product-card text-center p-4">
+                <i class="fas fa-leaf fa-3x text-success mb-3"></i>
+                <h5>Nos animaux </h5>
+                <p class="text-muted">Paiement et enlèvement immédiat (pas de garderie)</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card product-card text-center p-4">
+                <i class="fas fa-heart fa-3x text-success mb-3"></i>
+                <h5>Qualité garantie</h5>
+                <p class="text-muted">Élevage dans le respect du bien-être animal</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card product-card text-center p-4">
+                <i class="fas fa-headset fa-3x text-success mb-3"></i>
+                <h5>Service client</h5>
+                <p class="text-muted">PTEA-INRAe, une équipe à votre écoute </p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

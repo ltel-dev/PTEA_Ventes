@@ -1,0 +1,51 @@
+﻿<!-- boutique/templates/boutique/vider_panier_confirmation.html -->
+{% extends 'boutique/base.html' %}
+
+{% block title %}Vider le panier - Ferme en ligne{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card product-card text-center">
+                <div class="card-header bg-warning">
+                    <h4 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Vider le panier</h4>
+                </div>
+                <div class="card-body">
+                    <i class="fas fa-trash-alt fa-4x text-warning mb-3"></i>
+                    <h3 class="mb-3">Êtes-vous sûr de vouloir vider votre panier ?</h3>
+                    
+                    {% if panier %}
+                        <p class="text-muted mb-4">
+                            Vous allez supprimer {{ panier|length }} article{{ panier|length|pluralize }} 
+                            pour un total de <span class="fw-bold text-success">{{ total|floatformat:2 }} €</span>
+                        </p>
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Cette action est irréversible.
+                        </div>
+                        
+                        <div class="d-flex justify-content-center gap-3">
+                            <a href="{% url 'voir_panier' %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>Annuler
+                            </a>
+                            <form method="post" action="{% url 'vider_panier' %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="fas fa-trash me-2"></i>Vider le panier
+                                </button>
+                            </form>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Votre panier est déjà vide.</p>
+                        <a href="{% url 'liste_produits' %}" class="btn btn-ferme">
+                            <i class="fas fa-shopping-bag me-2"></i>Commencer mes achats
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}  

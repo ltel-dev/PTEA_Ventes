@@ -1,0 +1,155 @@
+<!-- boutique/templates/boutique/panier.html -->
+{% extends 'boutique/base.html' %}
+
+{% block title %}Mon panier - Ferme en ligne{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">Mon panier</h1>
+    
+    {% if lignes %}
+        <div class="row">
+            <div class="col-md-8">
+                {% for key, item in lignes.items %}
+                <div class="card product-card mb-3">
+                    <div class="row g-0">
+                        <div class="col-md-3">
+                            {% if item.type == 'animal' %}
+                                <img src="{{ item.objet.image_principale.url }}" class="img-fluid rounded-start" alt="{{ item.nom }}" style="height: 150px; width: 100%; object-fit: cover;">
+                            {% else %}
+                                <img src="{{ item.objet.image.url }}" class="img-fluid rounded-start" alt="{{ item.nom }}" style="height: 150px; width: 100%; object-fit: cover;">
+                            {% endif %}
+                        </div>
+                        <div class="col-md-9">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <h5 class="card-title">{{ item.nom }} </h5>
+                                    <a href="{% url 'supprimer_du_panier' key %}" 
+                                       class="text-danger" onclick="return confirm('Supprimer cet article du panier ?')">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                                <p class="card-text">
+                                    <small class="text-muted">
+                                        {% if item.type == 'animal' %}
+                                            Race: {{ item.objet.race }} | Âge: {{ item.objet.age }} mois
+                                        {% else %}
+                                            Catégorie: {{ item.objet.categorie.nom }}
+                                        {% endif %}
+                                    </small>
+                                </p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        {% if item.type == 'produit' %}
+                                            <form method="post" action="{% url 'mettre_a_jour_quantite' key %}" class="d-inline">
+                                                {% csrf_token %}
+                                                <label for="quantite_{{ key }}">Quantité:</label>
+                                                <input type="number" 
+                                                       id="quantite_{{ key }}" 
+                                                       name="quantite" 
+                                                       value="{{ item.quantite }}" 
+                                                       min="1" 
+                                                       max="{{ item.objet.stock }}"
+                                                       class="form-control form-control-sm d-inline" 
+                                                       style="width: 70px;"
+                                                       onchange="this.form.submit()">
+                                            </form>
+                                        {% else %}
+                                            <span class="badge bg-info">Animal (quantité unique)</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="text-end">
+                                        <!-- <span class="prix"> {{ item.prix }} €</span> -->
+                                       
+                                        {% if item.quantite > 1 %}
+                                            <br><small class="text-muted">Prix unitaire: {{ item.prix|floatformat:2 }} €</small>
+                                            <br><small class="text-muted">Sous Total: {{item.sous_total|floatformat:2}} €</small>
+                                <!-- <br><small class="text-muted">Total: {% widthratio item.prix 1 item.quantite%}  €</small> -->
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card product-card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Récapitulatif</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-borderless">
+                            {% for key, item in lignes.items %}
+                            <tr>
+                                <td>{{ item.nom }}{% if item.quantite > 1 %} x {{ item.quantite }}{% endif %}</td>
+                                <td class="text-end">
+                                    {% if item.quantite > 1 %}
+                                        {% widthratio item.prix 1 item.quantite %} €
+                                    {% else %}
+                                        {{ item.prix }} €
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            <tr>
+                                <td><strong>Livraison:</strong></td>
+                                <td class="text-end"> Pas de livraison </td>
+                            </tr>
+                            <tr class="fw-bold">
+                                <td><strong>Total TTC:</strong></td>
+                                <td class="text-end text-success">{{ total|floatformat:2 }} €</td>
+                            </tr>
+                        </table>
+                        
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'passer_commande' %}" class="btn btn-ferme w-100 mb-2">
+                                <i class="fas fa-check-circle me-2"></i>Passer la commande
+                            </a>
+                            <a href="{% url 'vider_panier' %}" class="btn btn-outline-danger w-100 mb-2">
+                                <i class="fas fa-trash me-2"></i>Vider le panier
+                            </a>
+                        {% else %}
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                Veuillez vous <a href="{% url 'login' %}">connecter</a> ou <a href="{% url 'inscription' %}">vous inscrire</a> pour passer commande.
+                            </div>
+                        {% endif %}
+                        
+                        <a href="{% url 'liste_produits' %}" class="btn btn-outline-success w-100">
+                            <i class="fas fa-shopping-bag me-2"></i>Continuer mes achats
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Code promo -->
+                <div class="card product-card mt-3">
+                    <div class="card-body">
+                        <h6><i class="fas fa-tag me-2"></i>Code promo</h6>
+                        <div class="input-group">
+                            <input type="text" class="form-control" placeholder="Entrez votre code">
+                            <button class="btn btn-outline-success" type="button">Appliquer</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-shopping-cart fa-4x text-muted mb-3"></i>
+            <h3>Votre panier est vide</h3>
+            <p class="text-muted">Découvrez nos animaux et produits de la ferme !</p>
+            <div class="mt-4">
+                <a href="{% url 'liste_animaux' %}" class="btn btn-ferme me-2">
+                    <i class="fas fa-paw me-2"></i>Voir les animaux
+                </a>
+                <a href="{% url 'liste_produits' %}" class="btn btn-outline-success">
+                    <i class="fas fa-apple-alt me-2"></i>Voir les produits
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

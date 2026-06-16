@@ -1,0 +1,111 @@
+<!-- boutique/templates/boutique/liste_animaux.html -->
+{% extends 'boutique/base.html' %}
+
+{% block title %}Nos animaux - Ferme en ligne{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <!-- Sidebar filtres -->
+        <div class="col-md-3">
+            <div class="card product-card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-filter me-2"></i>Filtres</h5>
+                </div>
+                <div class="card-body">
+                    <form method="get">
+                        <!-- Catégorie -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Catégorie</label>
+                            <select name="categorie" class="form-select">
+                                <option value="">Toutes les catégories</option>
+                                {% for cat in categories %}
+                                    <option value="{{ cat.id }}" {% if request.GET.categorie == cat.id|stringformat:"s" %}selected{% endif %}>
+                                        {{ cat.nom }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <!-- Race -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Race</label>
+                            <input type="text" name="race" class="form-control" value="{{ request.GET.race }}" placeholder="Ex: Porc LW">
+                        </div>
+                        
+                        <!-- Prix min -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Prix minimum (€)</label>
+                            <input type="number" name="prix_min" class="form-control" value="{{ request.GET.prix_min }}" step="50" min="0">
+                        </div>
+                        
+                        <!-- Prix max -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Prix maximum (€)</label>
+                            <input type="number" name="prix_max" class="form-control" value="{{ request.GET.prix_max }}" step="50" min="0">
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success w-100 mb-2">
+                            <i class="fas fa-search me-2"></i>Appliquer les filtres
+                        </button>
+                        <a href="{% url 'liste_animaux' %}" class="btn btn-outline-secondary w-100">
+                            <i class="fas fa-undo me-2"></i>Réinitialiser
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Liste des animaux -->
+        <div class="col-md-9">
+            <h1 class="mb-4">Nos animaux</h1>
+            
+            <!-- Compteur résultats -->
+                         
+            <p class="text-muted">
+                {% if animaux.count >= 1 %}
+                    {{ animaux.count }} animaux trouvés
+                {% elif animaux.count == 1 %}                    
+                    {{ animaux.count }} animal trouvé
+               {% endif %} 
+            </p>
+            
+            <div class="row g-4">
+                {% for animal in animaux %}
+                <div class="col-md-4">
+                    <div class="card product-card h-100">
+                        <img src="{{ animal.image_principale.url }}" class="card-img-top" alt="{{ animal.nom }}" style="height: 200px;">
+                        <div class="card-body">
+                            <span class="badge-disponible mb-2 d-inline-block">
+                                <i class="fas fa-check-circle me-1"></i>Disponible
+                            </span>
+                            <h5 class="card-title">{{ animal.nom }}</h5>
+                            <p class="card-text">
+                                <i class="fas fa-paw me-2 text-success"></i>{{ animal.race }}<br>
+                                <i class="fas fa-venus-mars me-2 text-success"></i>{{ animal.get_sexe_display }}<br>
+                                <i class="fas fa-calendar me-2 text-success"></i>{{ animal.age }} mois<br>
+                                <i class="fas fa-weight me-2 text-success"></i>{{ animal.poids }} kg
+                            </p>
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <span class="prix">{{ animal.prix }} €</span>
+                                <a href="{% url 'detail_animal' animal.id %}" class="btn btn-ferme btn-sm">
+                                    <i class="fas fa-info-circle me-1"></i>Détails
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Aucun animal ne correspond à vos critères.
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

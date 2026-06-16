@@ -1,0 +1,150 @@
+<!-- boutique/templates/boutique/detail_animal.html -->
+{% extends 'boutique/base.html' %}
+
+{% block title %}{{ animal.nom }} - Ferme en ligne{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Fil d'Ariane -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'accueil' %}">Accueil</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'liste_animaux' %}">Animaux</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ animal.nom }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row">
+        <!-- Images -->
+        <div class="col-md-6">
+            <div class="card product-card mb-3">
+                <img src="{{ animal.image_principale.url }}" class="card-img-top" alt="{{ animal.nom }}">
+            </div>
+            
+            {% if animal.images.all %}
+            <div class="row g-2">
+                {% for image in animal.images.all %}
+                <div class="col-3">
+                    <img src="{{ image.image.url }}" class="img-fluid rounded" alt="{{ image.legende }}" style="height: 80px; width: 100%; object-fit: cover;">
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Informations -->
+        <div class="col-md-6">
+            <h1 class="mb-3">{{ animal.nom }}</h1>
+            
+            <div class="mb-3">
+                <span class="badge-disponible">
+                    <i class="fas fa-check-circle me-1"></i>{{ animal.get_statut_display }}
+                </span>
+                <span class="badge bg-secondary ms-2">{{ animal.categorie.nom }}</span>
+            </div>
+            
+            <div class="row mb-4">
+                <div class="col-6">
+                    <p><i class="fas fa-paw text-success me-2"></i><strong>Race:</strong> {{ animal.race }}</p>
+                    <p><i class="fas fa-venus-mars text-success me-2"></i><strong>Sexe:</strong> {{ animal.get_sexe_display }}</p>
+                    <p><i class="fas fa-calendar text-success me-2"></i><strong>Âge:</strong> {{ animal.age }} mois</p>
+                </div>
+                <div class="col-6">
+                    <p><i class="fas fa-weight text-success me-2"></i><strong>Poids:</strong> {{ animal.poids }} kg</p>
+                    <p><i class="fas fa-tag text-success me-2"></i><strong>Catégorie:</strong> {{ animal.categorie.nom }}</p>
+                    <p><i class="fas fa-clock text-success me-2"></i><strong>Disponible depuis:</strong> {{ animal.disponible_depuis|date:"d/m/Y" }}</p>
+                </div>
+            </div>
+            
+            <h3>Description</h3>
+            <p class="mb-4">{{ animal.description|linebreaks }}</p>
+            
+            <div class="card bg-light mb-4">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <h3 class="prix mb-0">{{ animal.prix }} €</h3>
+                            <small class="text-muted">Prix TTC</small>
+                        </div>
+                        <div class="col-md-6">
+                            {% if animal.statut == 'disponible' %}
+                                <a href="{% url 'ajouter_au_panier' 'animal' animal.id %}" class="btn btn-ferme btn-lg w-100">
+                                    <i class="fas fa-cart-plus me-2"></i>Ajouter au panier
+                                </a>
+                            {% else %}
+                                <button class="btn btn-secondary btn-lg w-100" disabled>
+                                    <i class="fas fa-times-circle me-2"></i>Non disponible
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Informations supplémentaires -->
+            <div class="accordion" id="accordionInfo">
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+                            <i class="fas fa-heart text-success me-2"></i>Soins et alimentation
+                        </button>
+                    </h2>
+                    <div id="collapseOne" class="accordion-collapse collapse" data-bs-parent="#accordionInfo">
+                        <div class="accordion-body">
+                            <p>Notre animal est élevé dans des conditions optimales bu bien être animal :</p>
+                            <ul>
+                                <li>Alimentation naturelle et équilibrée</li>
+                                <li>Suivi vétérinaire régulier</li>
+                                <li>Vaccinations à jour</li>
+                                <li>Espace de vie adapté</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
+                            <i class="fas fa-truck text-success me-2"></i>Livraison
+                        </button>
+                    </h2>
+                    <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#accordionInfo">
+                        <div class="accordion-body">
+                            <p>Options de livraison disponibles :</p>
+                            <ul>
+                                <li>Livraison à domicile dans un véhicule adapté</li>
+                                <li>Rencontre possible à la ferme</li>
+                                <li>Transport sécurisé et confortable</li>
+                                <li>Accompagnement personnalisé</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Animaux similaires -->
+    {% if animaux_similaires %}
+    <section class="mt-5">
+        <h3 class="mb-4">Animaux similaires</h3>
+        <div class="row g-4">
+            {% for similaire in animaux_similaires %}
+            <div class="col-md-3">
+                <div class="card product-card h-100">
+                    <img src="{{ similaire.image_principale.url }}" class="card-img-top" alt="{{ similaire.nom }}" style="height: 150px;">
+                    <div class="card-body">
+                        <h6 class="card-title">{{ similaire.nom }}</h6>
+                        <p class="card-text small">{{ similaire.race }}, {{ similaire.age }} mois</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold text-success">{{ similaire.prix }} €</span>
+                            <a href="{% url 'detail_animal' similaire.id %}" class="btn btn-outline-success btn-sm">Voir</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

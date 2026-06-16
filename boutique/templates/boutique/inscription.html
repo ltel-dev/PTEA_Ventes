@@ -1,0 +1,110 @@
+<!-- boutique/templates/boutique/inscription.html -->
+{% extends 'boutique/base.html' %}
+
+{% block title %}Inscription - Ferme en ligne{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card product-card">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0"><i class="fas fa-user-plus me-2"></i>Inscription</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <h5 class="mb-3">Informations de connexion</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.username.id_for_label }}" class="form-label fw-bold">Nom d'utilisateur *</label>
+                                {{ form.username }}
+                                {% if form.username.errors %}
+                                    <div class="text-danger">{{ form.username.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label fw-bold">Email *</label>
+                                <input type="email" name="email" class="form-control" required>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.password1.id_for_label }}" class="form-label fw-bold">Mot de passe *</label>
+                                {{ form.password1 }}
+                                {% if form.password1.errors %}
+                                    <div class="text-danger">{{ form.password1.errors }}</div>
+                                {% endif %}
+                                <small class="text-muted">{{ form.password1.help_text }}</small>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.password2.id_for_label }}" class="form-label fw-bold">Confirmation *</label>
+                                {{ form.password2 }}
+                                {% if form.password2.errors %}
+                                    <div class="text-danger">{{ form.password2.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <h5 class="mb-3">Informations personnelles</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="nom" class="form-label fw-bold">Nom *</label>
+                                <input type="text" name="nom" class="form-control" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="prenom" class="form-label fw-bold">Prénom *</label>
+                                <input type="text" name="prenom" class="form-control" required>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="telephone" class="form-label fw-bold">Téléphone *</label>
+                                <input type="tel" name="telephone" class="form-control" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="adresse" class="form-label fw-bold">Adresse *</label>
+                            <textarea name="adresse" class="form-control" rows="2" required></textarea>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="code_postal" class="form-label fw-bold">Code postal *</label>
+                                <input type="text" name="code_postal" class="form-control" required>
+                            </div>
+                            <div class="col-md-8 mb-3">
+                                <label for="ville" class="form-label fw-bold">Ville *</label>
+                                <input type="text" name="ville" class="form-control" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="cgu" required>
+                            <label class="form-check-label" for="cgu">
+                                J'accepte les <a href="#" target="_blank">conditions générales de vente</a> *
+                            </label>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-ferme w-100">
+                            <i class="fas fa-user-check me-2"></i>S'inscrire
+                        </button>
+                    </form>
+                    
+                    <hr>
+                    
+                    <p class="text-center mb-0">
+                        Déjà inscrit ? <a href="{% url 'login' %}">Connectez-vous</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,104 @@
+<!-- boutique/templates/boutique/mes_commandes.html -->
+{% extends 'boutique/base.html' %}
+
+{% block title %}Mes commandes - Ferme en ligne{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">Mes commandes</h1>
+    
+    {% if commandes %}
+        <div class="row">
+            {% for commande in commandes %}
+                <div class="col-md-12 mb-4">
+                    <div class="card product-card">
+                        <div class="card-header {% if commande.statut == 'livree' %}bg-success{% elif commande.statut == 'annulee' %}bg-danger{% else %}bg-warning{% endif %} text-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">Commande #{{ commande.id }}</h5>
+                                <span class="badge bg-light text-dark">
+                                    {{ commande.get_statut_display }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <p class="mb-1"><strong>Date:</strong></p>
+                                    <p>{{ commande.date_commande|date:"d/m/Y H:i" }}</p>
+                                </div>
+                                <div class="col-md-3">
+                                    <p class="mb-1"><strong>Total:</strong></p>
+                                    <p class="fw-bold text-success">{{ commande.montant_total }} €</p>
+                                </div>
+                                <div class="col-md-3">
+                                    <p class="mb-1"><strong>Livraison:</strong></p>
+                                    <p>{{ commande.date_livraison_souhaitee|date:"d/m/Y"|default:"Non spécifiée" }}</p>
+                                </div>
+                                <div class="col-md-3 text-end">
+                                    <button class="btn btn-outline-success btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#details{{ commande.id }}">
+                                        <i class="fas fa-eye me-2"></i>Voir détails
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="collapse mt-3" id="details{{ commande.id }}">
+                                <h6>Articles commandés :</h6>
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Produit</th>
+                                                <th>Type</th>
+                                                <th>Quantité</th>
+                                                <th>Prix unitaire</th>
+                                                <th>Total</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for ligne in commande.lignes.all %}
+                                            <tr>
+                                                <td>
+                                                    {% if ligne.animal %}
+                                                        {{ ligne.animal.nom }}
+                                                    {% else %}
+                                                        {{ ligne.produit.nom }}
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    <span class="badge {% if ligne.type_produit == 'animal' %}bg-info{% else %}bg-success{% endif %}">
+                                                        {{ ligne.get_type_produit_display }}
+                                                    </span>
+                                                </td>
+                                                <td>{{ ligne.quantite }}</td>
+                                                <td>{{ ligne.prix_unitaire }} €</td>
+                                                <td>{% widthratio ligne.prix_unitaire 1 ligne.quantite %} €</td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                
+                                <div class="mt-2">
+                                    <p><strong>Adresse de livraison :</strong> {{ commande.adresse_livraison }}</p>
+                                    {% if commande.notes %}
+                                        <p><strong>Notes :</strong> {{ commande.notes }}</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-box-open fa-4x text-muted mb-3"></i>
+            <h3>Aucune commande pour le moment</h3>
+            <p class="text-muted">Découvrez nos produits et passez votre première commande !</p>
+            <a href="{% url 'liste_produits' %}" class="btn btn-ferme mt-3">
+                <i class="fas fa-shopping-bag me-2"></i>Commencer mes achats
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+<!-- boutique/templates/boutique/supprimer_confirme.html -->
+{% extends 'boutique/base.html' %}
+
+{% block title %}Article supprimé - Ferme en ligne{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card product-card text-center">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0"><i class="fas fa-check-circle me-2"></i>Article supprimé</h4>
+                </div>
+                <div class="card-body py-5">
+                    <i class="fas fa-trash-alt fa-4x text-success mb-3"></i>
+                    <h3 class="mb-3">Article retiré du panier</h3>
+                    <p class="text-muted mb-4">
+                        L'article a été supprimé avec succès de votre panier.
+                    </p>
+                    
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="{% url 'voir_panier' %}" class="btn btn-ferme">
+                            <i class="fas fa-shopping-cart me-2"></i>Voir mon panier
+                        </a>
+                        <a href="{% url 'liste_produits' %}" class="btn btn-outline-success">
+                            <i class="fas fa-shopping-bag me-2"></i>Continuer mes achats
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Panier mis à jour -->
+            {% if panier_restant %}
+            <div class="card product-card mt-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-shopping-basket me-2"></i>Votre panier ({{ panier_restant|length }} article{{ panier_restant|length|pluralize }})</h5>
+                </div>
+                <div class="card-body">
+                    {% for key, item in panier_restant.items %}
+                    <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                        <div>
+                            <span class="fw-bold">{{ item.nom }}</span>
+                            {% if item.quantite > 1 %}
+                                <span class="badge bg-secondary">x{{ item.quantite }}</span>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <span class="text-success me-3">{{ item.prix }} €</span>
+                            <a href="{% url 'supprimer_du_panier' key %}" class="text-danger" onclick="return confirm('Supprimer cet article ?')">
+                                <i class="fas fa-trash-alt"></i>
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    
+                    <div class="d-flex justify-content-between mt-3 fw-bold">
+                        <span>Total</span>
+                        <span class="text-success">{{ total_restant|floatformat:2 }} €</span>
+                    </div>
+                    
+                    <a href="{% url 'passer_commande' %}" class="btn btn-ferme w-100 mt-3">
+                        <i class="fas fa-check-circle me-2"></i>Passer la commande
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

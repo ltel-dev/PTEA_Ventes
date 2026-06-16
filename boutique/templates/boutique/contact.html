@@ -1,0 +1,81 @@
+<!-- boutique/templates/boutique/contact.html -->
+{% extends 'boutique/base.html' %}
+
+{% block title %}Contact - Ferme en ligne{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <h1 class="text-center mb-4">Contactez-nous</h1>
+            
+            <div class="row mb-5">
+                <div class="col-md-4">
+                    <div class="card product-card text-center p-4">
+                        <i class="fas fa-map-marker-alt fa-3x text-success mb-3"></i>
+                        <h5>Adresse</h5>
+                        <p>Domaine de Duclos, Prise d'Eau<br>97170 Petit-Bourg</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card product-card text-center p-4">
+                        <i class="fas fa-phone fa-3x text-success mb-3"></i>
+                        <h5>Téléphone</h5>
+                        <p>05 90 25 59 73 / 0590 23 85 85 <br>Lun-Ven: 9h-18h</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card product-card text-center p-4">
+                        <i class="fas fa-envelope fa-3x text-success mb-3"></i>
+                        <h5>Email</h5>
+                        <p>luber.tel@inrae.fr<br>Réponse sous 24h</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card product-card">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0"><i class="fas fa-paper-plane me-2"></i>Envoyez-nous un message</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="nom" class="form-label fw-bold">Nom complet *</label>
+                                <input type="text" class="form-control" id="nom" name="nom" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label fw-bold">Email *</label>
+                                <input type="email" class="form-control" id="email" name="email" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="sujet" class="form-label fw-bold">Sujet *</label>
+                            <input type="text" class="form-control" id="sujet" name="sujet" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="message" class="form-label fw-bold">Message *</label>
+                            <textarea class="form-control" id="message" name="message" rows="5" required></textarea>
+                        </div>
+                        
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="rgpd" required>
+                            <label class="form-check-label" for="rgpd">
+                                J'accepte que mes données soient traitées pour répondre à ma demande
+                            </label>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-ferme w-100">
+                            <i class="fas fa-paper-plane me-2"></i>Envoyer le message
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
